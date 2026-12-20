@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Resume Analyzer & Job Recommendation System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f3f6fc 0%, #eef2f9 50%, #f8faff 100%);
+      color: #0f172a;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-card:hover {
+      box-shadow: 0 16px 36px -14px rgba(37, 99, 235, 0.14);
+    }
+    .ring-progress {
+      transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .bar-fill {
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-active {
+      color: #2563eb;
+      border-bottom: 2.5px solid #2563eb;
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-8">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <span class="font-bold text-slate-900 tracking-tight text-lg">AI Resume Analyzer</span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-6 h-16">
+          <button onclick="switchTab('analyzer')" id="tab-analyzer" class="h-full px-1 text-sm font-semibold nav-active flex items-center gap-2">
+            <span>Resume Analyzer</span>
+          </button>
+          <button onclick="switchTab('matcher')" id="tab-matcher" class="h-full px-1 text-sm font-medium text-slate-500 hover:text-slate-900 flex items-center gap-2">
+            <span>Job Matcher</span>
+          </button>
+          <button onclick="switchTab('analytics')" id="tab-analytics" class="h-full px-1 text-sm font-medium text-slate-500 hover:text-slate-900 flex items-center gap-2">
+            <span>Analytics</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="engine-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          Demo Ready
+        </span>
+        <button onclick="resetDemo()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shadow-blue-600/25 transition">
+          + New Analysis
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Page Title -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          AI Resume Analyzer &amp; Job Recommendation System
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Upload a PDF/TXT resume or paste text to extract skills, score job matches, and discover tailored upskilling gaps.
+        </p>
+      </div>
+      <div class="text-xs text-slate-400">
+        Powered by Generative AI • FastAPI • Tailwind CSS
+      </div>
+    </div>
+
+    <!-- TAB 1: ANALYZER -->
+    <section id="view-analyzer" class="space-y-6 fade-in">
+      <!-- Top Grid: Upload + Extracted Skills -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Resume Upload & Parsing -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900">Resume Upload &amp; Parsing</h2>
+            <span id="upload-status" class="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Ready</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+            <!-- Drop Zone -->
+            <label for="resume-file" id="dropzone"
+              class="cursor-pointer border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/40 rounded-xl p-5 flex flex-col items-center justify-center text-center transition">
+              <div class="w-12 h-12 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <p id="file-label" class="text-xs font-semibold text-slate-800 truncate max-w-full">sarah_chen_resume.pdf</p>
+              <p class="text-[11px] text-slate-400 mt-1">Click or drop PDF / TXT</p>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden">
+                <div id="upload-progress" class="h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full transition-all duration-500" style="width: 100%;"></div>
+              </div>
+              <input id="resume-file" type="file" accept=".pdf,.txt" class="hidden" onchange="handleFileSelect(event)" />
+            </label>
+
+            <!-- Extracted Text Preview -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Extracted Text</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-700">PARSED</span>
+                </div>
+                <p id="candidate-headline" class="text-sm font-bold text-slate-800 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1.5 mb-2">
+                  Senior Software Engineer - 6+ Yrs Exp
+                </p>
+                <p id="extracted-snippet" class="text-xs text-slate-500 line-clamp-3 leading-relaxed">
+                  Experienced AI &amp; Full-Stack Engineer specializing in Python, PyTorch, React, NLP pipelines, and scalable System Design.
+                </p>
+              </div>
+              <button onclick="openPasteModal()" class="mt-3 text-xs font-semibold text-blue-600 hover:text-blue-700 text-left">
+                Or paste resume text manually →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extracted Skills & Keywords -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900">Extracted Skills &amp; Keywords</h2>
+            <span class="text-xs text-slate-400">Auto-categorized</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Core Skills</h3>
+              <div id="core-skills" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Soft Skills</h3>
+              <div id="soft-skills" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Missing / Recommended Skills</h3>
+              <div id="missing-skills" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job Match Scoring Card -->
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="text-base font-bold text-slate-900">Job Match Scoring</h2>
+          <span class="text-xs text-slate-400">Heuristic + AI Compatibility Estimate</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- Ring -->
+          <div class="md:col-span-2 flex flex-col items-center justify-center">
+            <div class="relative w-24 h-24">
+              <svg class="w-24 h-24" viewBox="0 0 100 100">
+                <defs>
+                  <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#2563eb"/>
+                    <stop offset="100%" stop-color="#14b8a6"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="50" cy="50" r="42" stroke="#e2e8f0" stroke-width="9" fill="none"/>
+                <circle id="score-ring" class="ring-progress" cx="50" cy="50" r="42"
+                        stroke="url(#scoreGrad)" stroke-width="9" stroke-linecap="round" fill="none"
+                        stroke-dasharray="263.89" stroke-dashoffset="15.8"/>
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span id="overall-score" class="text-2xl font-extrabold text-slate-900">94%</span>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500 mt-1">Overall Match</span>
+          </div>
+
+          <!-- Progress Bars -->
+          <div class="md:col-span-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Skill Alignment</p>
+              <p id="skill-score" class="text-lg font-bold text-teal-600 mt-0.5">96%</p>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+                <div id="skill-bar" class="bar-fill h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full" style="width: 96%;"></div>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Experience Match</p>
+              <p id="exp-score" class="text-lg font-bold text-teal-600 mt-0.5">91%</p>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+                <div id="exp-bar" class="bar-fill h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full" style="width: 91%;"></div>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Cultural Fit (Est.)</p>
+              <p id="culture-score" class="text-lg font-bold text-teal-600 mt-0.5">88%</p>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+                <div id="culture-bar" class="bar-fill h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full" style="width: 88%;"></div>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3.5 flex flex-col justify-center">
+              <p class="text-xs text-slate-500 font-medium">Top Target Role</p>
+              <p id="target-role" class="text-sm font-bold text-slate-900 mt-0.5">Senior AI Engineer</p>
+              <div class="w-full h-2 bg-blue-100 rounded-full mt-2 overflow-hidden">
+                <div class="h-full bg-blue-600 rounded-full" style="width: 86%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Job Recommendations -->
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-slate-900">Top Job Recommendations</h2>
+          <button onclick="switchTab('matcher')" class="text-xs font-semibold text-blue-600 hover:text-blue-700">
+            View all jobs →
+          </button>
+        </div>
+        <div id="recommendations-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: JOB MATCHER -->
+    <section id="view-matcher" class="hidden space-y-5 fade-in">
+      <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row gap-3 items-center justify-between">
+        <input id="job-search" type="text" placeholder="Search by role, company, or skill (e.g. Python, Stripe)..."
+               oninput="filterJobs()"
+               class="w-full sm:max-w-md px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+        <span id="job-count" class="text-xs font-semibold text-slate-500">Showing 6 roles</span>
+      </div>
+      <div id="all-jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TAB 3: ANALYTICS -->
+    <section id="view-analytics" class="hidden space-y-6 fade-in">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="glass-card rounded-2xl p-6">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Tracked Roles</p>
+          <p id="stat-jobs" class="text-3xl font-extrabold text-slate-900 mt-1">6</p>
+          <p class="text-xs text-emerald-600 mt-1">Active job descriptions indexed</p>
+        </div>
+        <div class="glass-card rounded-2xl p-6">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Top Match Score</p>
+          <p id="stat-top" class="text-3xl font-extrabold text-blue-600 mt-1">94%</p>
+          <p class="text-xs text-slate-500 mt-1">Across current resume profile</p>
+        </div>
+        <div class="glass-card rounded-2xl p-6">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Skill Gaps Found</p>
+          <p id="stat-gaps" class="text-3xl font-extrabold text-amber-500 mt-1">2</p>
+          <p class="text-xs text-slate-500 mt-1">Recommended skills to prioritize</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <h2 class="text-base font-bold text-slate-900 mb-4">Most In-Demand Skills Across Job Board</h2>
+        <div id="demand-bars" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Breakdown Modal -->
+  <div id="breakdown-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 fade-in">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h3 id="modal-role" class="text-lg font-extrabold text-slate-900">Role</h3>
+          <p id="modal-meta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+      </div>
+      <p id="modal-rationale" class="text-sm text-slate-600 bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 mb-4"></p>
+      <div class="space-y-3">
+        <div>
+          <p class="text-xs font-semibold text-emerald-700 mb-1.5">Matched Skills</p>
+          <div id="modal-matched" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-amber-700 mb-1.5">Skill Gaps to Close</p>
+          <div id="modal-gaps" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste Resume Modal -->
+  <div id="paste-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Paste Resume Text</h3>
+        <button onclick="closePasteModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <textarea id="paste-textarea" rows="8" placeholder="Paste your resume text here..."
+        class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="closePasteModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+        <button onclick="submitPastedResume()" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl">Analyze Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentJobs = [];
+
+    const DEMO_STATE = {
+      filename: "sarah_chen_resume.pdf",
+      extracted_preview: "Senior Software Engineer with 6+ years of experience building scalable AI platforms using Python, PyTorch, React, NLP, and System Design. Strong background in Team Leadership and Agile delivery.",
+      profile: {
+        candidate_headline: "Senior Software Engineer - 6+ Yrs Exp",
+        core_skills: ["Python", "PyTorch", "React", "NLP", "System Design"],
+        soft_skills: ["Team Leadership", "Agile"],
+        missing_skills: ["Docker", "Kubernetes"],
+        mode: "Demo Ready"
+      },
+      scores: {
+        overall: 94,
+        skill_alignment: 96,
+        experience_match: 91,
+        cultural_fit: 88,
+        target_role: "Senior AI Engineer"
+      },
+      recommendations: [
+        {
+          id: "job-1", company: "Google", logo: "G", logo_bg: "#4285F4",
+          role: "Senior AI Engineer", salary: "$185K – $240K", location: "Bengaluru / Remote",
+          match_pct: 94, matched_skills: ["Python", "PyTorch", "NLP", "System Design"],
+          missing_skills: ["Docker", "Kubernetes"],
+          rationale: "Strong Python/NLP depth and leadership profile; adding Docker & Kubernetes closes the primary infrastructure gap."
+        },
+        {
+          id: "job-2", company: "Stripe", logo: "S", logo_bg: "#635BFF",
+          role: "Machine Learning Engineer", salary: "$170K – $220K", location: "Remote (India / US)",
+          match_pct: 91, matched_skills: ["Python", "PyTorch", "System Design"],
+          missing_skills: ["SQL", "AWS"],
+          rationale: "Excellent engineering rigor; highlighting SQL and AWS production experience boosts alignment."
+        },
+        {
+          id: "job-3", company: "LinkedIn", logo: "in", logo_bg: "#0A66C2",
+          role: "Senior Software Engineer - AI", salary: "$165K – $215K", location: "Bengaluru / Hybrid",
+          match_pct: 89, matched_skills: ["Python", "React", "NLP", "System Design"],
+          missing_skills: ["Docker", "TypeScript"],
+          rationale: "Great full-stack AI overlap combining React UI craft with NLP backend modeling."
+        }
+      ]
+    };
+
+    function renderChips(containerId, items, styleClass, withCheck = false) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(item => `
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border ${styleClass}">
+          ${item}
+          ${withCheck ? '<svg class="w-3.5 h-3.5 text-teal-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>' : ''}
+        </span>
+      `).join('');
+    }
+
+    function renderDashboard(data) {
+      document.getElementById('file-label').textContent = data.filename;
+      document.getElementById('candidate-headline').textContent = data.profile.candidate_headline;
+      document.getElementById('extracted-snippet').textContent = data.extracted_preview;
+      document.getElementById('engine-badge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> ${data.profile.mode || 'Demo Ready'}`;
+
+      renderChips('core-skills', data.profile.core_skills, 'bg-slate-50 text-slate-800 border-slate-200', true);
+      renderChips('soft-skills', data.profile.soft_skills, 'bg-blue-50 text-blue-700 border-blue-200');
+      renderChips('missing-skills', data.profile.missing_skills, 'bg-amber-50 text-amber-800 border-amber-200');
+
+      const s = data.scores;
+      document.getElementById('overall-score').textContent = s.overall + '%';
+      const circumference = 263.89;
+      document.getElementById('score-ring').style.strokeDashoffset = circumference - (circumference * s.overall / 100);
+
+      document.getElementById('skill-score').textContent = s.skill_alignment + '%';
+      document.getElementById('skill-bar').style.width = s.skill_alignment + '%';
+      document.getElementById('exp-score').textContent = s.experience_match + '%';
+      document.getElementById('exp-bar').style.width = s.experience_match + '%';
+      document.getElementById('culture-score').textContent = s.cultural_fit + '%';
+      document.getElementById('culture-bar').style.width = s.cultural_fit + '%';
+      document.getElementById('target-role').textContent = s.target_role;
+
+      document.getElementById('stat-top').textContent = s.overall + '%';
+      document.getElementById('stat-gaps').textContent = data.profile.missing_skills.length;
+
+      currentJobs = data.recommendations;
+      renderJobCards('recommendations-grid', currentJobs.slice(0, 3));
+      renderJobCards('all-jobs-grid', currentJobs);
+      document.getElementById('job-count').textContent = `Showing ${currentJobs.length} roles`;
+    }
+
+    function renderJobCards(targetId, jobs) {
+      const grid = document.getElementById(targetId);
+      grid.innerHTML = jobs.map((job, idx) => `
+        <div class="border border-slate-200/90 rounded-xl p-4 bg-white hover:border-blue-300 hover:shadow-md transition flex flex-col justify-between">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm"
+                 style="background:${job.logo_bg || '#2563eb'}">
+              ${job.logo || job.company[0]}
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900 leading-snug">
+                ${job.company} — ${job.role}
+                <span class="text-blue-600">(${job.match_pct}%)</span>
+              </p>
+              <p class="text-xs text-slate-500 mt-1">Salary: ${job.salary}</p>
+              <p class="text-xs text-slate-500">Location: ${job.location}</p>
+            </div>
+          </div>
+          <button onclick="openBreakdown(${idx})"
+            class="mt-4 w-full py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-lg transition">
+            View Breakdown
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openBreakdown(idx) {
+      const job = currentJobs[idx];
+      if (!job) return;
+      document.getElementById('modal-role').textContent = `${job.company} — ${job.role} (${job.match_pct}%)`;
+      document.getElementById('modal-meta').textContent = `${job.salary} • ${job.location}`;
+      document.getElementById('modal-rationale').textContent = job.rationale;
+      renderChips('modal-matched', job.matched_skills || [], 'bg-emerald-50 text-emerald-700 border-emerald-200', true);
+      renderChips('modal-gaps', job.missing_skills || ['None'], 'bg-amber-50 text-amber-800 border-amber-200');
+      document.getElementById('breakdown-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('breakdown-modal').classList.add('hidden');
+    }
+
+    function openPasteModal() {
+      document.getElementById('paste-modal').classList.remove('hidden');
+    }
+
+    function closePasteModal() {
+      document.getElementById('paste-modal').classList.add('hidden');
+    }
+
+    async function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('file-label').textContent = file.name;
+      document.getElementById('upload-status').textContent = 'Analyzing...';
+      document.getElementById('upload-progress').style.width = '45%';
+
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const res = await fetch('/api/analyze', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        document.getElementById('upload-progress').style.width = '100%';
+        document.getElementById('upload-status').textContent = 'Parsed ✓';
+        renderDashboard(data);
+      } catch (err) {
+        document.getElementById('upload-status').textContent = 'Error';
+        alert(err.message);
+      }
+    }
+
+    async function submitPastedResume() {
+      const text = document.getElementById('paste-textarea').value.trim();
+      if (!text) return;
+      closePasteModal();
+      document.getElementById('upload-status').textContent = 'Analyzing...';
+      const formData = new FormData();
+      formData.append('resume_text', text);
+      try {
+        const res = await fetch('/api/analyze', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Analysis failed');
+        document.getElementById('upload-status').textContent = 'Parsed ✓';
+        renderDashboard(data);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function filterJobs() {
+      const q = document.getElementById('job-search').value.toLowerCase();
+      const filtered = currentJobs.filter(j =>
+        j.role.toLowerCase().includes(q) ||
+        j.company.toLowerCase().includes(q) ||
+        (j.matched_skills || []).some(s => s.toLowerCase().includes(q))
+      );
+      renderJobCards('all-jobs-grid', filtered);
+      document.getElementById('job-count').textContent = `Showing ${filtered.length} roles`;
+    }
+
+    function switchTab(tab) {
+      ['analyzer', 'matcher', 'analytics'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.classList.add('nav-active', 'text-blue-600', 'font-semibold');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('nav-active', 'text-blue-600', 'font-semibold');
+          btn.classList.add('text-slate-500');
+        }
+      });
+    }
+
+    async function loadAnalytics() {
+      try {
+        const res = await fetch('/api/analytics');
+        const data = await res.json();
+        document.getElementById('stat-jobs').textContent = data.total_jobs;
+        const maxVal = data.top_demanded_skills[0]?.count || 1;
+        document.getElementById('demand-bars').innerHTML = data.top_demanded_skills.map(item => `
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+              <span>${item.skill}</span>
+              <span>${item.count} roles</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-blue-600 to-teal-400 rounded-full"
+                   style="width:${Math.round((item.count / maxVal) * 100)}%"></div>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function resetDemo() {
+      document.getElementById('upload-status').textContent = 'Ready';
+      renderDashboard(DEMO_STATE);
+      switchTab('analyzer');
+    }
+
+    // Boot
+    renderDashboard(DEMO_STATE);
+    loadAnalytics();
+  </script>
+</body>
+</html>

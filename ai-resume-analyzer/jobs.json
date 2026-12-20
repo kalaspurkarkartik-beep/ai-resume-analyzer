@@ -1,0 +1,142 @@
+[
+  {
+    "id": "job-1",
+    "company": "Google",
+    "logo": "G",
+    "logo_bg": "#4285F4",
+    "role": "Senior AI Engineer",
+    "salary": "$185K \u2013 $240K",
+    "location": "Bengaluru / Remote",
+    "experience_req": "5+ Years",
+    "required_skills": [
+      "Python",
+      "PyTorch",
+      "NLP",
+      "System Design",
+      "Docker",
+      "Kubernetes"
+    ],
+    "soft_skills": [
+      "Team Leadership",
+      "Agile"
+    ],
+    "description": "Design and scale production NLP and generative AI systems across high-traffic products."
+  },
+  {
+    "id": "job-2",
+    "company": "Stripe",
+    "logo": "S",
+    "logo_bg": "#635BFF",
+    "role": "Machine Learning Engineer",
+    "salary": "$170K \u2013 $220K",
+    "location": "Remote (India / US)",
+    "experience_req": "4+ Years",
+    "required_skills": [
+      "Python",
+      "Machine Learning",
+      "SQL",
+      "System Design",
+      "PyTorch",
+      "AWS"
+    ],
+    "soft_skills": [
+      "Problem Solving",
+      "Communication"
+    ],
+    "description": "Build real-time fraud detection and intelligent payment routing models."
+  },
+  {
+    "id": "job-3",
+    "company": "LinkedIn",
+    "logo": "in",
+    "logo_bg": "#0A66C2",
+    "role": "Senior Software Engineer - AI",
+    "salary": "$165K \u2013 $215K",
+    "location": "Bengaluru / Hybrid",
+    "experience_req": "5+ Years",
+    "required_skills": [
+      "Python",
+      "React",
+      "NLP",
+      "System Design",
+      "Docker",
+      "TypeScript"
+    ],
+    "soft_skills": [
+      "Team Leadership",
+      "Mentoring",
+      "Agile"
+    ],
+    "description": "Power recommendation pipelines and AI-driven career matching experiences for millions of members."
+  },
+  {
+    "id": "job-4",
+    "company": "Microsoft",
+    "logo": "M",
+    "logo_bg": "#00A4EF",
+    "role": "Applied AI Engineer",
+    "salary": "$160K \u2013 $210K",
+    "location": "Hyderabad / Hybrid",
+    "experience_req": "3+ Years",
+    "required_skills": [
+      "Python",
+      "PyTorch",
+      "LLMs",
+      "Azure",
+      "REST APIs",
+      "Git"
+    ],
+    "soft_skills": [
+      "Collaboration",
+      "Agile"
+    ],
+    "description": "Integrate large language models into enterprise workflows with strong evaluation and reliability."
+  },
+  {
+    "id": "job-5",
+    "company": "Atlassian",
+    "logo": "A",
+    "logo_bg": "#0052CC",
+    "role": "Full-Stack AI Developer",
+    "salary": "$150K \u2013 $195K",
+    "location": "Remote",
+    "experience_req": "3+ Years",
+    "required_skills": [
+      "React",
+      "TypeScript",
+      "Python",
+      "FastAPI",
+      "Docker",
+      "PostgreSQL"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Agile",
+      "Team Leadership"
+    ],
+    "description": "Build intuitive AI assistant interfaces and scalable backend services for developer productivity tools."
+  },
+  {
+    "id": "job-6",
+    "company": "Swiggy",
+    "logo": "Sw",
+    "logo_bg": "#FC8019",
+    "role": "Data Scientist II",
+    "salary": "\u20b932L \u2013 \u20b948L",
+    "location": "Pune / Bengaluru",
+    "experience_req": "3+ Years",
+    "required_skills": [
+      "Python",
+      "SQL",
+      "Machine Learning",
+      "Statistics",
+      "Deep Learning",
+      "AWS"
+    ],
+    "soft_skills": [
+      "Analytical Thinking",
+      "Stakeholder Management"
+    ],
+    "description": "Optimize delivery ETA predictions and personalized food recommendations at scale."
+  }
+]
